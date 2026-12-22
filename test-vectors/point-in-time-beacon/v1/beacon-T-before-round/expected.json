@@ -1,0 +1,22 @@
+{
+  "beacon_problem": null,
+  "beacon_valid": true,
+  "chain_valid": true,
+  "description": "Honest day. T is 60 s before the beacon round, so the entry provably was not held at T.",
+  "entry": {
+    "hash": "c963cab9bdc2c78283c05ea0bb4b80bbcb8813a21e4e611dc37123633fd339f4",
+    "in_chain": true,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": {
+    "basis": "independent: public beacon round inside the hashed first record",
+    "beacon": {
+      "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+      "round": 6746006
+    },
+    "time": 1797811200
+  },
+  "not_held_at_T": true
+}

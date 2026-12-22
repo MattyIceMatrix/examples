@@ -1,0 +1,15 @@
+{
+  "beacon_problem": null,
+  "beacon_valid": true,
+  "chain_valid": false,
+  "description": "The beacon names the previous round after the root was computed: the root no longer matches, no bound.",
+  "entry": {
+    "hash": "c963cab9bdc2c78283c05ea0bb4b80bbcb8813a21e4e611dc37123633fd339f4",
+    "in_chain": false,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": null,
+  "not_held_at_T": false
+}

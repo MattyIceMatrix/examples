@@ -1,0 +1,15 @@
+{
+  "beacon_problem": "round_time does not match the chain's schedule",
+  "beacon_valid": false,
+  "chain_valid": true,
+  "description": "Chain re-hashed and self-consistent, but round_time is an hour before the round's scheduled time: refused, no bound.",
+  "entry": {
+    "hash": "ddc17f57fc50ee6fe0b3196dc696b6819a636bca412c2a1f2e1e87cc500e49ec",
+    "in_chain": true,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": null,
+  "not_held_at_T": false
+}

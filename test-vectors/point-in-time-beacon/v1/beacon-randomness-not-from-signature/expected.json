@@ -1,0 +1,15 @@
+{
+  "beacon_problem": "randomness is not SHA-256(signature)",
+  "beacon_valid": false,
+  "chain_valid": true,
+  "description": "Chain re-hashed and self-consistent, but randomness is not SHA-256(signature): beacon refused, no bound.",
+  "entry": {
+    "hash": "36772745d1027077c9948182eaa1b707ebdea6d8ab87b07854899291cf914574",
+    "in_chain": true,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": null,
+  "not_held_at_T": false
+}

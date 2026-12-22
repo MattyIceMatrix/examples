@@ -1,0 +1,142 @@
+{
+  "entry_seq": 0,
+  "generator": "generate.py (stdlib only); deterministic, see README.md",
+  "stability": "append-only",
+  "vectors": [
+    {
+      "dir": "v1/beacon-T-before-round",
+      "expected": {
+        "beacon_problem": null,
+        "beacon_valid": true,
+        "chain_valid": true,
+        "description": "Honest day. T is 60 s before the beacon round, so the entry provably was not held at T.",
+        "entry": {
+          "hash": "c963cab9bdc2c78283c05ea0bb4b80bbcb8813a21e4e611dc37123633fd339f4",
+          "in_chain": true,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": {
+          "basis": "independent: public beacon round inside the hashed first record",
+          "beacon": {
+            "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+            "round": 6746006
+          },
+          "time": 1797811200
+        },
+        "not_held_at_T": true
+      },
+      "id": "beacon-T-before-round",
+      "query": {
+        "T": 1797811140,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
+    },
+    {
+      "dir": "v1/beacon-T-after-round",
+      "expected": {
+        "beacon_problem": null,
+        "beacon_valid": true,
+        "chain_valid": true,
+        "description": "Honest day. T is after the round: the beacon gives no answer; held at T needs not-after evidence, absent here.",
+        "entry": {
+          "hash": "c963cab9bdc2c78283c05ea0bb4b80bbcb8813a21e4e611dc37123633fd339f4",
+          "in_chain": true,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": {
+          "basis": "independent: public beacon round inside the hashed first record",
+          "beacon": {
+            "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+            "round": 6746006
+          },
+          "time": 1797811200
+        },
+        "not_held_at_T": false
+      },
+      "id": "beacon-T-after-round",
+      "query": {
+        "T": 1797811260,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
+    },
+    {
+      "dir": "v1/beacon-edited-after-hashing",
+      "expected": {
+        "beacon_problem": null,
+        "beacon_valid": true,
+        "chain_valid": false,
+        "description": "The beacon names the previous round after the root was computed: the root no longer matches, no bound.",
+        "entry": {
+          "hash": "c963cab9bdc2c78283c05ea0bb4b80bbcb8813a21e4e611dc37123633fd339f4",
+          "in_chain": false,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": null,
+        "not_held_at_T": false
+      },
+      "id": "beacon-edited-after-hashing",
+      "query": {
+        "T": 1797811140,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
+    },
+    {
+      "dir": "v1/beacon-randomness-not-from-signature",
+      "expected": {
+        "beacon_problem": "randomness is not SHA-256(signature)",
+        "beacon_valid": false,
+        "chain_valid": true,
+        "description": "Chain re-hashed and self-consistent, but randomness is not SHA-256(signature): beacon refused, no bound.",
+        "entry": {
+          "hash": "36772745d1027077c9948182eaa1b707ebdea6d8ab87b07854899291cf914574",
+          "in_chain": true,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": null,
+        "not_held_at_T": false
+      },
+      "id": "beacon-randomness-not-from-signature",
+      "query": {
+        "T": 1797811140,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
+    },
+    {
+      "dir": "v1/beacon-round-time-moved-earlier",
+      "expected": {
+        "beacon_problem": "round_time does not match the chain's schedule",
+        "beacon_valid": false,
+        "chain_valid": true,
+        "description": "Chain re-hashed and self-consistent, but round_time is an hour before the round's scheduled time: refused, no bound.",
+        "entry": {
+          "hash": "ddc17f57fc50ee6fe0b3196dc696b6819a636bca412c2a1f2e1e87cc500e49ec",
+          "in_chain": true,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": null,
+        "not_held_at_T": false
+      },
+      "id": "beacon-round-time-moved-earlier",
+      "query": {
+        "T": 1797811140,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
+    }
+  ],
+  "version": "v1"
+}
