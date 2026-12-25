@@ -1,0 +1,17 @@
+{
+  "beacon_problem": "BLS signature does not verify",
+  "beacon_valid": false,
+  "bls_required": true,
+  "chain_valid": true,
+  "description": "Round 6746008 with the genuine signature of round 6746006, chain re-hashed. The round is earlier than started_at, so a started_at check passes too; only the BLS signature check refuses it, no bound.",
+  "entry": {
+    "hash": "fbc974f1de4e1a10d9cd4d6eebe6ac2fbdc694e8cfa11d2ca160c380bba119a1",
+    "in_chain": true,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": null,
+  "not_held_at_T": false,
+  "stdlib_checks_pass": true
+}
