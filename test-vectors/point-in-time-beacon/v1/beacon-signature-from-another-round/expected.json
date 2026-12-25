@@ -1,0 +1,17 @@
+{
+  "beacon_problem": "BLS signature does not verify",
+  "beacon_valid": false,
+  "bls_required": true,
+  "chain_valid": true,
+  "description": "Round one day later with the genuine signature of round 6746006: well formed, but signed for another round, no bound.",
+  "entry": {
+    "hash": "956b0f11c23ce4899d4988755abd5e9060f7b1c9960f9ef5b60e2df73e85b475",
+    "in_chain": true,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": null,
+  "not_held_at_T": false,
+  "stdlib_checks_pass": true
+}
