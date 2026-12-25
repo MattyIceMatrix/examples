@@ -17,6 +17,15 @@ from pit_beacon import canon, facts, rehash  # noqa: E402
 ENTRY_SEQ = 0
 ROUND_TIME = 1797811200  # drand default chain round 6746006, 2026-12-21T00:00:00Z
 
+# Cases that pass every check in check.py and are refused only by the drand BLS signature. facts() cannot see that,
+# so the expected answer is stated here.
+BLS_REFUSES = {
+    "beacon_valid": False, "beacon_problem": "BLS signature does not verify",
+    "not_before": None, "not_held_at_T": False,
+    "stdlib_checks_pass": True, "bls_required": True,
+}
+NEEDS_BLS = {"beacon-made-up-signature": BLS_REFUSES, "beacon-signature-from-another-round": BLS_REFUSES}
+
 
 def cases(day):
     honest = day
@@ -29,6 +38,19 @@ def cases(day):
     moved = copy.deepcopy(day)  # round time moved an hour earlier, chain re-hashed
     moved[0]["beacon"]["round_time"] -= 3600
     moved = rehash(moved)
+    madeup = copy.deepcopy(day)  # a round one day later that drand never signed, chain re-hashed
+    b = madeup[0]["beacon"]
+    b["round"] += 2880
+    b["round_time"] += 2880 * 30
+    sig = hashlib.sha256(b"made up 1").digest() * 3  # 96 arbitrary bytes
+    b["signature"] = sig.hex()
+    b["randomness"] = hashlib.sha256(sig).hexdigest()
+    b["previous_signature"] = (hashlib.sha256(b"made up 2").digest() * 3).hex()
+    madeup = rehash(madeup)
+    replayed = copy.deepcopy(day)  # same later round, but the genuine signature of round 6746006 is kept
+    replayed[0]["beacon"]["round"] += 2880
+    replayed[0]["beacon"]["round_time"] += 2880 * 30
+    replayed = rehash(replayed)
     before, after = ROUND_TIME - 60, ROUND_TIME + 60
     return [
         ("beacon-T-before-round", honest, before,
@@ -41,6 +63,10 @@ def cases(day):
          "Chain re-hashed and self-consistent, but randomness is not SHA-256(signature): beacon refused, no bound."),
         ("beacon-round-time-moved-earlier", moved, before,
          "Chain re-hashed and self-consistent, but round_time is an hour before the round's scheduled time: refused, no bound."),
+        ("beacon-made-up-signature", madeup, after,
+         "Round one day later with 96 made-up signature bytes: every check in check.py passes, only the BLS signature check refuses it, no bound."),
+        ("beacon-signature-from-another-round", replayed, after,
+         "Round one day later with the genuine signature of round 6746006: well formed, but signed for another round, no bound."),
     ]
 
 
@@ -57,7 +83,7 @@ def main(suite):
         query = {"entry_seq": ENTRY_SEQ, "T": T, "tolerance": 0}
         with open(os.path.join(d, "query.json"), "w", encoding="utf-8") as f:
             f.write(json.dumps(query, indent=2, sort_keys=True) + "\n")
-        exp = {"description": desc, **facts(recs, ENTRY_SEQ, T)}
+        exp = {"description": desc, **facts(recs, ENTRY_SEQ, T), **NEEDS_BLS.get(cid, {})}
         with open(os.path.join(d, "expected.json"), "w", encoding="utf-8") as f:
             f.write(json.dumps(exp, indent=2, sort_keys=True) + "\n")
         manifest["vectors"].append({"id": cid, "dir": f"v1/{cid}", "query": query, "expected": exp})

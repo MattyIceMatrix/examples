@@ -16,7 +16,7 @@ from pit_beacon import facts  # noqa: E402
 def main(suite):
     with open(os.path.join(suite, "manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)
-    bad = 0
+    bad = undecided = 0
     for v in manifest["vectors"]:
         d = os.path.join(suite, v["dir"])
         with open(os.path.join(d, "day.jsonl"), encoding="utf-8") as f:
@@ -26,11 +26,18 @@ def main(suite):
         with open(os.path.join(d, "expected.json"), encoding="utf-8") as f:
             exp = json.load(f)
         got = {"description": exp["description"], **facts(recs, q["entry_seq"], q["T"])}
+        if exp.get("bls_required"):
+            # The checks above pass here by design; only the BLS signature decides, and it is not checked.
+            if got["chain_valid"] and got["beacon_valid"]:
+                undecided += 1
+                print("NO BLS  " + v["id"] + " (all checks here pass; verify the BLS signature to refuse it)")
+                continue
         ok = got == exp
         bad += not ok
         print(("agree   " if ok else "DIFFER  ") + v["id"])
-    print(f"{len(manifest['vectors']) - bad} of {len(manifest['vectors'])} vectors agree")
-    return 1 if bad else 0
+    print(f"{len(manifest['vectors']) - bad - undecided} of {len(manifest['vectors'])} vectors agree, "
+          f"{undecided} undecided without BLS")
+    return 1 if bad or undecided else 0
 
 
 if __name__ == "__main__":

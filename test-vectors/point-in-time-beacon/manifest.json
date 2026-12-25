@@ -136,6 +136,58 @@
         "entry_seq": 0,
         "tolerance": 0
       }
+    },
+    {
+      "dir": "v1/beacon-made-up-signature",
+      "expected": {
+        "beacon_problem": "BLS signature does not verify",
+        "beacon_valid": false,
+        "bls_required": true,
+        "chain_valid": true,
+        "description": "Round one day later with 96 made-up signature bytes: every check in check.py passes, only the BLS signature check refuses it, no bound.",
+        "entry": {
+          "hash": "6b3d3cd9cff91d61e87996e7f16c8a667f8fdad8ef9832b23ddff784c33ec4c2",
+          "in_chain": true,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": null,
+        "not_held_at_T": false,
+        "stdlib_checks_pass": true
+      },
+      "id": "beacon-made-up-signature",
+      "query": {
+        "T": 1797811260,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
+    },
+    {
+      "dir": "v1/beacon-signature-from-another-round",
+      "expected": {
+        "beacon_problem": "BLS signature does not verify",
+        "beacon_valid": false,
+        "bls_required": true,
+        "chain_valid": true,
+        "description": "Round one day later with the genuine signature of round 6746006: well formed, but signed for another round, no bound.",
+        "entry": {
+          "hash": "956b0f11c23ce4899d4988755abd5e9060f7b1c9960f9ef5b60e2df73e85b475",
+          "in_chain": true,
+          "seq": 0
+        },
+        "held_at_T": null,
+        "not_after": null,
+        "not_before": null,
+        "not_held_at_T": false,
+        "stdlib_checks_pass": true
+      },
+      "id": "beacon-signature-from-another-round",
+      "query": {
+        "T": 1797811260,
+        "entry_seq": 0,
+        "tolerance": 0
+      }
     }
   ],
   "version": "v1"
