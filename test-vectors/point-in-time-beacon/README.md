@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # Point-in-time test vectors: a not-before bound from a public beacon (v1)
 
-Seven small cases for the design team on point-in-time verification (issue #9), next to the vectors in
+Nine small cases for the design team on point-in-time verification (issue #9), next to the vectors in
 `test-vectors/point-in-time` (#10). Those cases have no independent not-before evidence, so none of them can answer
 "not held at T". These cases supply that one kind of evidence and nothing else: a public randomness beacon round
 (drand, default chain) placed inside the record that the log's root hashes.
@@ -36,12 +36,14 @@ decisions in it are made up. It is a hash chain, not a Merkle tree:
 | `beacon-round-time-moved-earlier` | round time − 60 s | yes | no | none | false |
 | `beacon-made-up-signature` | round time + 60 s | yes | no (BLS only) | none | false |
 | `beacon-signature-from-another-round` | round time + 60 s | yes | no (BLS only) | none | false |
+| `beacon-same-decision-earlier-round` | round time - 15 s | yes | yes (round 6746005) | 1797811170 | false |
+| `beacon-signature-from-another-round-before-started-at` | round time + 30 s | yes | no (BLS only) | none | false |
 
-In the last four cases the whole chain is re-hashed after the change, so the chain itself verifies and only the
+In every case after `beacon-edited-after-hashing` the whole chain is re-hashed after the change, so the chain itself verifies and only the
 beacon check can catch it. In `beacon-edited-after-hashing` nothing is re-hashed; the beacon on its own still
 passes, but the root no longer matches, so it bounds nothing.
 
-The last two cases name round 6748886, one day later, and differ only in the signature data. Both pass every check
+`beacon-made-up-signature` and `beacon-signature-from-another-round` name round 6748886, one day later, and differ only in the signature data. Both pass every check
 `pit_beacon.py` makes, so a verifier that skips the BLS signature reports a not-before of 2026-12-22T00:00:00Z and
 "not held at T", both wrong. "Round time" in the table is that of the genuine round 6746006.
 
@@ -61,7 +63,7 @@ The last two cases name round 6748886, one day later, and differ only in the sig
 | `not_after` | `null`: this set carries no anchored checkpoint, so it says nothing about "held at T" |
 | `not_held_at_T` | a not-before bound exists and T is before it |
 | `held_at_T` | `null`, for the reason above |
-| `stdlib_checks_pass`, `bls_required` | only in the last two cases: the checks above pass, and the BLS signature has to be verified to refuse the beacon |
+| `stdlib_checks_pass`, `bls_required` | only in the three cases a wrong signature makes: the checks in `facts()` pass, and the BLS signature has to be verified to refuse the beacon |
 
 The tolerance is 0. A beacon round's value cannot be known before its publication, so its scheduled time is the
 bound; how much lag to allow for publication is a policy choice, as for the other anchor types in #9.
@@ -72,8 +74,34 @@ The drand BLS signature. `check.py` uses only the standard library; checking the
 library and the chain's public key. With `previous_signature` in the record, it can be checked offline: the signed
 message is SHA-256(previous_signature || round as 8 bytes, big-endian).
 
-`check.py` therefore reports the last two cases as undecided and exits 1: a verifier without the BLS check does not
-agree on all seven cases.
+## Scope of the bound
+
+The bound belongs to the chained entry in the version of the day a verifier was given, not to the decision content.
+`beacon-same-decision-earlier-round` is the same three decisions chained from round 6746005, with that round's
+genuine values: every check passes, BLS included. At T = 1797811185 the original day answers "not held at T" and
+this version gives no answer. A beacon bound cannot rule out the same content in another version of the chain.
+
+## What refuses a wrong signature
+
+Three cases carry a beacon whose signature is not the named round's. `pit_beacon.facts()` passes all three.
+
+- **The `started_at` rule (stdlib).** The first record says when it was started. A round scheduled later than that
+  contradicts the record itself, so `started_at_problem()` refuses it. This catches the two cases that name round
+  6748886. A round scheduled exactly at `started_at` is accepted, so with `started_at` = 1797811290 the rule leaves
+  rounds up to 6746009 open. `started_at` is self-declared: the rule narrows what a forger can claim and does not
+  replace the signature. It is reported beside `facts()`, not inside it, so no earlier `expected.json` changes.
+- **The BLS signature.** `beacon-signature-from-another-round-before-started-at` names round 6746008, inside that
+  window, with the genuine signature of round 6746006. Only verifying the signature refuses it.
+
+`check.py` verifies the BLS signature when the `py_ecc` package is installed, and then decides all nine cases
+(exit 0). Without it, it reports that one case as undecided and exits 1: a verifier that skips the signature does
+not agree on all nine.
+
+## Credits
+
+`beacon-made-up-signature` and `beacon-signature-from-another-round` were found and contributed by Alex (w3con).
+`beacon-same-decision-earlier-round`, `beacon-signature-from-another-round-before-started-at` and the `started_at`
+observation are by Konrad Gruszka (b7n0de). Both also pointed out that round 6746009 falls exactly on `started_at`.
 
 ## Layout
 
@@ -102,6 +130,6 @@ python3 check.py .
 
 `generate.py <dir>` rebuilds the same bytes. A second, separate reader gives the same bounds:
 `tools/beacon_floor.py` in the VLC-1 repository (https://github.com/MattyIceMatrix/vlc-1) prints the floor
-2026-12-21T00:00:00Z for the two honest cases and refuses the three others.
+2026-12-21T00:00:00Z for the two honest cases and refuses the three tampered cases of the first five.
 
 Drafted with AI assistance; the checks above were run on our side.

@@ -24,7 +24,12 @@ BLS_REFUSES = {
     "not_before": None, "not_held_at_T": False,
     "stdlib_checks_pass": True, "bls_required": True,
 }
-NEEDS_BLS = {"beacon-made-up-signature": BLS_REFUSES, "beacon-signature-from-another-round": BLS_REFUSES}
+NEEDS_BLS = {"beacon-made-up-signature": BLS_REFUSES, "beacon-signature-from-another-round": BLS_REFUSES,
+             "beacon-signature-from-another-round-before-started-at": BLS_REFUSES}
+# drand default chain, round 6746005: its previous_signature (round 6746004's signature). Its own signature is the
+# previous_signature already in the source day. Contributed by Konrad Gruszka (b7n0de) with the paired case.
+PREV_SIG_6746005 = ("b1a87ed464d06cd3b36cb520db2104e00da1444765b56d660aa9e226cc9a9ce1f0d0656306384af8c1d9ba5c9580dd260"
+                    "fd3aec812f69f47142658ff060290a095c3ca1fe0d9a624644910adb1950df6f69449638a06b206c5c0a5e904ec3500")
 
 
 def cases(day):
@@ -51,6 +56,17 @@ def cases(day):
     replayed[0]["beacon"]["round"] += 2880
     replayed[0]["beacon"]["round_time"] += 2880 * 30
     replayed = rehash(replayed)
+    paired = copy.deepcopy(day)  # the same decisions chained from the previous round, 6746005 (genuine values)
+    pb = paired[0]["beacon"]
+    pb["signature"], pb["previous_signature"] = pb["previous_signature"], PREV_SIG_6746005
+    pb["randomness"] = hashlib.sha256(bytes.fromhex(pb["signature"])).hexdigest()
+    pb["round"] -= 1
+    pb["round_time"] -= 30
+    paired = rehash(paired)
+    near = copy.deepcopy(day)  # round 6746008, before started_at, with the genuine signature of round 6746006
+    near[0]["beacon"]["round"] += 2
+    near[0]["beacon"]["round_time"] += 60
+    near = rehash(near)
     before, after = ROUND_TIME - 60, ROUND_TIME + 60
     return [
         ("beacon-T-before-round", honest, before,
@@ -67,6 +83,10 @@ def cases(day):
          "Round one day later with 96 made-up signature bytes: every check in check.py passes, only the BLS signature check refuses it, no bound."),
         ("beacon-signature-from-another-round", replayed, after,
          "Round one day later with the genuine signature of round 6746006: well formed, but signed for another round, no bound."),
+        ("beacon-same-decision-earlier-round", paired, ROUND_TIME - 15,
+         "The same decision in a second version of the day whose beacon is round 6746005, chain re-hashed. At this T the bound of this version is already past, so there is no answer; the version with round 6746006 gives not held at T. The bound belongs to the chained entry, not to the decision content."),
+        ("beacon-signature-from-another-round-before-started-at", near, ROUND_TIME + 30,
+         "Round 6746008 with the genuine signature of round 6746006, chain re-hashed. The round is earlier than started_at, so a started_at check passes too; only the BLS signature check refuses it, no bound."),
     ]
 
 

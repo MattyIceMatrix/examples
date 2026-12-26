@@ -77,6 +77,26 @@ def beacon_problem(b):
     return ""
 
 
+def started_at_problem(recs):
+    """"" if the beacon round is not later than the first record's own started_at; otherwise why not.
+
+    A record that says it was started at S cannot be chained from a round published after S, so a later round
+    contradicts the record itself and can be refused without the BLS signature. started_at is self-declared, so
+    this narrows what a forger can claim and never replaces the signature. A round scheduled exactly at
+    started_at is accepted: the round's value is public at that second, so there is no contradiction.
+    This rule is reported beside facts(), not inside it, so the expected.json of the earlier vectors keep
+    their bytes.
+    """
+    first = recs[0] if recs else {}
+    b, s = first.get("beacon"), first.get("started_at")
+    if not isinstance(b, dict) or not isinstance(s, int) or isinstance(s, bool):
+        return ""
+    rt = b.get("round_time")
+    if isinstance(rt, int) and rt > s:
+        return "beacon round is later than the record's own started_at"
+    return ""
+
+
 def facts(recs, entry_seq, T):
     """Everything expected.json records, derived from the day file and the query alone."""
     ok = chain_valid(recs)
