@@ -78,12 +78,13 @@ def beacon_problem(b):
 
 
 def started_at_problem(recs):
-    """"" if the beacon round is not later than the first record's own started_at; otherwise why not.
+    """"" if the beacon round is at most one period after the first record's own started_at; otherwise why not.
 
-    A record that says it was started at S cannot be chained from a round published after S, so a later round
-    contradicts the record itself and can be refused without the BLS signature. started_at is self-declared, so
-    this narrows what a forger can claim and never replaces the signature. A round scheduled exactly at
-    started_at is accepted: the round's value is public at that second, so there is no contradiction.
+    The producer of the source day stamps started_at, then asks the drand relay, and refuses a round more than
+    one period (30 s) ahead of that stamp. So an honest record can carry a round published while the relay was
+    being asked: up to one period after started_at, and nothing later. A round beyond that is a record the
+    producer would not have written, and can be refused without the BLS signature. started_at is self-declared,
+    so this narrows what a forger can claim and never replaces the signature.
     This rule is reported beside facts(), not inside it, so the expected.json of the earlier vectors keep
     their bytes.
     """
@@ -92,8 +93,8 @@ def started_at_problem(recs):
     if not isinstance(b, dict) or not isinstance(s, int) or isinstance(s, bool):
         return ""
     rt = b.get("round_time")
-    if isinstance(rt, int) and rt > s:
-        return "beacon round is later than the record's own started_at"
+    if isinstance(rt, int) and rt > s + DRAND["period"]:
+        return "beacon round is more than one period after the record's own started_at"
     return ""
 
 

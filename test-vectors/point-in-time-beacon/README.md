@@ -85,11 +85,12 @@ this version gives no answer. A beacon bound cannot rule out the same content in
 
 Three cases carry a beacon whose signature is not the named round's. `pit_beacon.facts()` passes all three.
 
-- **The `started_at` rule (stdlib).** The first record says when it was started. A round scheduled later than that
-  contradicts the record itself, so `started_at_problem()` refuses it. This catches the two cases that name round
-  6748886. A round scheduled exactly at `started_at` is accepted, so with `started_at` = 1797811290 the rule leaves
-  rounds up to 6746009 open. `started_at` is self-declared: the rule narrows what a forger can claim and does not
-  replace the signature. It is reported beside `facts()`, not inside it, so no earlier `expected.json` changes.
+- **The `started_at` rule (stdlib).** The first record says when it was started. The producer stamps that time,
+  then asks the drand relay, and refuses a round more than one period (30 s) ahead of the stamp. An honest record
+  can therefore carry a round up to one period after `started_at`, and `started_at_problem()` refuses anything
+  later. This catches the two cases that name round 6748886. With `started_at` = 1797811290 the rule leaves rounds
+  up to 6746010 open. `started_at` is self-declared: the rule narrows what a forger can claim and does not replace
+  the signature. It is reported beside `facts()`, not inside it, so no earlier `expected.json` changes.
 - **The BLS signature.** `beacon-signature-from-another-round-before-started-at` names round 6746008, inside that
   window, with the genuine signature of round 6746006. Only verifying the signature refuses it.
 
@@ -99,7 +100,7 @@ not agree on all nine.
 
 ## Credits
 
-`beacon-made-up-signature` and `beacon-signature-from-another-round` were found and contributed by Alex (w3con).
+`beacon-made-up-signature` and `beacon-signature-from-another-round` were found and contributed by Alex Tikonoff (tikon-off, formerly w3con).
 `beacon-same-decision-earlier-round`, `beacon-signature-from-another-round-before-started-at` and the `started_at`
 observation are by Konrad Gruszka (b7n0de). Both also pointed out that round 6746009 falls exactly on `started_at`.
 
