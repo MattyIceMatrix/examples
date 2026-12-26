@@ -1,0 +1,22 @@
+{
+  "beacon_problem": null,
+  "beacon_valid": true,
+  "chain_valid": true,
+  "description": "The same decision in a second version of the day whose beacon is round 6746005, chain re-hashed. At this T the bound of this version is already past, so there is no answer; the version with round 6746006 gives not held at T. The bound belongs to the chained entry, not to the decision content.",
+  "entry": {
+    "hash": "44d4166ef6bf2e18d0d06954e0f5296b36a07ba36e03e088b87aeb627f23218d",
+    "in_chain": true,
+    "seq": 0
+  },
+  "held_at_T": null,
+  "not_after": null,
+  "not_before": {
+    "basis": "independent: public beacon round inside the hashed first record",
+    "beacon": {
+      "chain_hash": "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",
+      "round": 6746005
+    },
+    "time": 1797811170
+  },
+  "not_held_at_T": false
+}
